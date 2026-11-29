@@ -101,6 +101,16 @@ const fallbackSkills: Skill[] = [
   { id: "postman", name: "Postman", category: "API Testing" },
 ];
 
+const technologyLogos = [
+  { name: "Selenium", slug: "selenium", logoColor: "43B02A", background: "bg-[#43b02a]/10" },
+  { name: "Robot Framework", slug: "robotframework", logoColor: "00C0B5", background: "bg-[#00c0b5]/10" },
+  { name: "Playwright", slug: "playwright", logoColor: "45BA4B", background: "bg-[#45ba4b]/10" },
+  { name: "Java", slug: "java", logoColor: "F89820", background: "bg-[#f89820]/10" },
+  { name: "Python", slug: "python", logoColor: "3776AB", background: "bg-[#3776ab]/20" },
+  { name: "JavaScript", slug: "javascript", logoColor: "F7DF1E", background: "bg-[#f7df1e]/10" },
+  { name: "TypeScript", slug: "typescript", logoColor: "3178C6", background: "bg-[#3178c6]/10" },
+];
+
 export default function Home() {
   const [profile, setProfile] = useState(fallbackProfile);
   const [projects, setProjects] = useState(fallbackProjects);
@@ -270,6 +280,32 @@ export default function Home() {
           <div className="absolute -bottom-5 -left-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#141820] px-4 py-3 shadow-xl sm:-left-9">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-300/10 text-indigo-200"><Workflow size={18} /></span>
             <span><span className="block text-xs font-semibold text-white">Reliable releases</span><span className="mt-1 block text-[10px] text-slate-500">Confidence through automation</span></span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="technology-heading" className="relative overflow-hidden border-y border-white/[0.07] bg-[#0d1016] py-8 sm:py-10">
+        <div className="mx-auto mb-6 flex max-w-6xl items-end justify-between gap-4 px-5 sm:px-8">
+          <div>
+            <p className="mb-2 text-[10px] font-semibold tracking-[0.2em] text-indigo-200/70 uppercase">Tools I work with</p>
+            <h2 id="technology-heading" className="text-sm font-medium text-slate-300 sm:text-base">Automation &amp; technologies</h2>
+          </div>
+          <span className="hidden text-xs text-slate-600 sm:block">A stack built for reliable releases</span>
+        </div>
+        <div className="technology-marquee-mask">
+          <div className="technology-marquee-track flex w-max items-center hover:[animation-play-state:paused]">
+            {[false, true].map((isDuplicate) => (
+              <div key={String(isDuplicate)} aria-hidden={isDuplicate} className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5">
+                {technologyLogos.map((technology) => (
+                  <div key={technology.name} className="flex min-w-36 items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 sm:min-w-40 sm:px-4">
+                    <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${technology.background}`}>
+                      <img src={`https://cdn.simpleicons.org/${technology.slug}/${technology.logoColor}`} alt="" width="22" height="22" loading="lazy" />
+                    </span>
+                    <span className="whitespace-nowrap text-xs font-medium text-slate-300 sm:text-sm">{technology.name}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>
