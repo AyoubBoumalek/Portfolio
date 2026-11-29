@@ -61,12 +61,12 @@ export async function POST(request: NextRequest) {
 
   const filename = `${randomUUID()}${extension}`;
   try {
-    const blob = await put(`uploads/${filename}`, file, {
-      access: "public",
+    await put(`uploads/${filename}`, file, {
+      access: "private",
       addRandomSuffix: false,
       contentType: file.type,
     });
-    return NextResponse.json({ url: blob.url }, { status: 201 });
+    return NextResponse.json({ url: `/api/file?name=${encodeURIComponent(filename)}` }, { status: 201 });
   } catch (error) {
     console.error("Could not upload portfolio file to Vercel Blob.", error);
     return NextResponse.json(
