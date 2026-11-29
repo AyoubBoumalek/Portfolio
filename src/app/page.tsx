@@ -102,13 +102,13 @@ const fallbackSkills: Skill[] = [
 ];
 
 const technologyLogos = [
-  { name: "Selenium", slug: "selenium", logoColor: "43B02A", background: "bg-[#43b02a]/10" },
-  { name: "Robot Framework", slug: "robotframework", logoColor: "00C0B5", background: "bg-[#00c0b5]/10" },
-  { name: "Playwright", slug: "playwright", logoColor: "45BA4B", background: "bg-[#45ba4b]/10" },
-  { name: "Java", slug: "java", logoColor: "F89820", background: "bg-[#f89820]/10" },
-  { name: "Python", slug: "python", logoColor: "3776AB", background: "bg-[#3776ab]/20" },
-  { name: "JavaScript", slug: "javascript", logoColor: "F7DF1E", background: "bg-[#f7df1e]/10" },
-  { name: "TypeScript", slug: "typescript", logoColor: "3178C6", background: "bg-[#3178c6]/10" },
+  { name: "Selenium", logoUrl: "https://cdn.simpleicons.org/selenium/43B02A", background: "bg-[#43b02a]/10" },
+  { name: "Robot Framework", logoUrl: "https://cdn.simpleicons.org/robotframework/00C0B5", background: "bg-[#00c0b5]/10" },
+  { name: "Playwright", logoUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/playwright/playwright-plain.svg", background: "bg-[#45ba4b]/10" },
+  { name: "Java", logoUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/java/java-original.svg", background: "bg-[#f89820]/10" },
+  { name: "Python", logoUrl: "https://cdn.simpleicons.org/python/3776AB", background: "bg-[#3776ab]/20" },
+  { name: "JavaScript", logoUrl: "https://cdn.simpleicons.org/javascript/F7DF1E", background: "bg-[#f7df1e]/10" },
+  { name: "TypeScript", logoUrl: "https://cdn.simpleicons.org/typescript/3178C6", background: "bg-[#3178c6]/10" },
 ];
 
 export default function Home() {
@@ -299,7 +299,7 @@ export default function Home() {
                 {technologyLogos.map((technology) => (
                   <div key={technology.name} className="flex min-w-36 items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 sm:min-w-40 sm:px-4">
                     <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${technology.background}`}>
-                      <img src={`https://cdn.simpleicons.org/${technology.slug}/${technology.logoColor}`} alt="" width="22" height="22" loading="lazy" />
+                      <img src={technology.logoUrl} alt="" width="22" height="22" loading="lazy" />
                     </span>
                     <span className="whitespace-nowrap text-xs font-medium text-slate-300 sm:text-sm">{technology.name}</span>
                   </div>
