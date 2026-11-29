@@ -105,13 +105,14 @@ function optionalString(value: FormDataEntryValue | null) {
   return typeof value === "string" ? value.trim() || null : null;
 }
 
-function Field({ label, name, defaultValue = "", type = "text", placeholder, required = false }: {
+function Field({ label, name, defaultValue = "", type = "text", placeholder, required = false, accept }: {
   label: string;
   name: string;
   defaultValue?: string | null;
   type?: string;
   placeholder?: string;
   required?: boolean;
+  accept?: string;
 }) {
   return (
     <label className="block">
@@ -122,6 +123,7 @@ function Field({ label, name, defaultValue = "", type = "text", placeholder, req
         defaultValue={defaultValue ?? ""}
         placeholder={placeholder}
         required={required}
+        accept={accept}
         className="h-11 w-full rounded-xl border border-white/10 bg-[#090b10] px-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-400/60 focus:ring-4 focus:ring-indigo-400/10"
       />
     </label>
@@ -244,17 +246,35 @@ export default function DashboardClient() {
     event.preventDefault();
     setBusy(true); setError(""); setNotice("");
     const data = new FormData(event.currentTarget);
-    const payload = {
-      name: String(data.get("name") ?? "").trim(),
-      title: String(data.get("title") ?? "").trim(),
-      bio: String(data.get("bio") ?? "").trim(),
-      email: String(data.get("email") ?? "").trim(),
-      avatarUrl: optionalString(data.get("avatarUrl")),
-      resumeUrl: optionalString(data.get("resumeUrl")),
-      githubUrl: optionalString(data.get("githubUrl")),
-      linkedinUrl: optionalString(data.get("linkedinUrl")),
-    };
     try {
+      async function uploadSelectedFile(fieldName: string) {
+        const file = data.get(fieldName);
+        if (!(file instanceof File) || file.size === 0) return null;
+        const uploadData = new FormData();
+        uploadData.set("file", file);
+        const response = await fetch("/api/upload", { method: "POST", body: uploadData });
+        if (!response.ok) throw new Error(await responseError(response));
+        const result: unknown = await response.json();
+        if (typeof result !== "object" || result === null || !("url" in result) || typeof result.url !== "string") {
+          throw new Error("The uploaded file did not return a valid URL.");
+        }
+        return result.url;
+      }
+
+      const [avatarUrl, resumeUrl] = await Promise.all([
+        uploadSelectedFile("avatarFile"),
+        uploadSelectedFile("resumeFile"),
+      ]);
+      const payload = {
+        name: String(data.get("name") ?? "").trim(),
+        title: String(data.get("title") ?? "").trim(),
+        bio: String(data.get("bio") ?? "").trim(),
+        email: String(data.get("email") ?? "").trim(),
+        avatarUrl: avatarUrl ?? profile.avatarUrl,
+        resumeUrl: resumeUrl ?? profile.resumeUrl,
+        githubUrl: optionalString(data.get("githubUrl")),
+        linkedinUrl: optionalString(data.get("linkedinUrl")),
+      };
       const response = await fetch("/api/profile", {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
@@ -425,8 +445,14 @@ export default function DashboardClient() {
                     <Field label="Full name" name="name" defaultValue={profile.name} required />
                     <Field label="Professional title" name="title" defaultValue={profile.title} required />
                     <Field label="Email address" name="email" type="email" defaultValue={profile.email} required />
-                    <Field label="Avatar image URL" name="avatarUrl" type="url" defaultValue={profile.avatarUrl} placeholder="https://…" />
-                    <Field label="Résumé PDF URL" name="resumeUrl" type="url" defaultValue={profile.resumeUrl} placeholder="https://…" />
+                    <div>
+                      <Field label="Avatar image" name="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+                      {profile.avatarUrl ? <p className="mt-2 text-xs text-slate-500">Current image: <a className="text-indigo-200 hover:text-white" href={profile.avatarUrl} target="_blank" rel="noreferrer">View avatar</a></p> : null}
+                    </div>
+                    <div>
+                      <Field label="Résumé PDF" name="resumeFile" type="file" accept="application/pdf,.pdf" />
+                      {profile.resumeUrl ? <p className="mt-2 text-xs text-slate-500">Current file: <a className="text-indigo-200 hover:text-white" href={profile.resumeUrl} target="_blank" rel="noreferrer">View résumé</a></p> : null}
+                    </div>
                     <Field label="GitHub profile" name="githubUrl" type="url" defaultValue={profile.githubUrl} placeholder="https://github.com/…" />
                     <Field label="LinkedIn profile" name="linkedinUrl" type="url" defaultValue={profile.linkedinUrl} placeholder="https://linkedin.com/in/…" />
                   </div>

@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/api-auth";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
+// Vercel Functions reject request bodies larger than 4.5 MB. Leave room for multipart overhead.
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const acceptedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
 
 function detectExtension(bytes: Buffer): string | null {
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   const maxBytes = isPdf ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
   if (file.size === 0 || file.size > maxBytes) {
     return NextResponse.json(
-      { error: isPdf ? "PDF files must be 10 MB or smaller." : "Images must be 5 MB or smaller." },
+      { error: "Files must be 4 MB or smaller." },
       { status: 413 },
     );
   }
@@ -59,10 +59,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "The file contents do not match the selected file type." }, { status: 415 });
   }
 
-  const uploadDirectory = path.join(process.cwd(), "public", "uploads");
   const filename = `${randomUUID()}${extension}`;
-  await mkdir(uploadDirectory, { recursive: true });
-  await writeFile(path.join(uploadDirectory, filename), bytes, { flag: "wx" });
-
-  return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+  try {
+    const blob = await put(`uploads/${filename}`, file, {
+      access: "public",
+      addRandomSuffix: false,
+      contentType: file.type,
+    });
+    return NextResponse.json({ url: blob.url }, { status: 201 });
+  } catch (error) {
+    console.error("Could not upload portfolio file to Vercel Blob.", error);
+    return NextResponse.json(
+      { error: "File storage is unavailable. Connect a Vercel Blob store to this project and make sure BLOB_READ_WRITE_TOKEN is configured." },
+      { status: 503 },
+    );
+  }
 }
